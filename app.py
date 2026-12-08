@@ -282,12 +282,10 @@ if not lieu:
             with col:
                 st.button("📍 " + p['nom_lieu'],key='lieu-'+p['id_lieu'],on_click=choisir_lieu,
                           args=(p['id_lieu'],),use_container_width=True)
-                if p.get('nom_centre'):
-                    st.caption(p['nom_centre'])
 else:
     top1,top2=st.columns([3,1])
     with top1:
-        st.markdown(f"**📍 {lieu['nom_lieu']}**" + (f" · {lieu['nom_centre']}" if lieu.get('nom_centre') else ""))
+        st.markdown(f"**📍 {lieu['nom_lieu']}**")
     with top2:
         st.button("🔄 Changer de lieu",on_click=choisir_lieu,args=(None,),use_container_width=True)
 
