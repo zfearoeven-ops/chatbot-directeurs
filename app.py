@@ -7,13 +7,14 @@ from urllib.parse import quote
 from local_data import get_places, get_places_businesses
 
 import streamlit as st
+from carte_interactive import afficher_carte_interactive
 
 st.set_page_config(page_title="Mon copilote Aroéven", page_icon="🏕️", layout="centered")
 
 st.markdown(
     """
 <style>
-.block-container {max-width:880px;padding-top:1.25rem;padding-bottom:3rem;}
+.block-container {max-width:980px;padding-top:1.25rem;padding-bottom:3rem;}
 .hero {padding:1.4rem 1.5rem;border-radius:22px;background:linear-gradient(125deg,#005680,#004c72);color:#fff;margin-bottom:1.1rem;}
 .hero-inner {display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;}
 .hero-logo-wrap {background:rgba(255,255,255,.06);padding:.5rem .7rem;border-radius:18px;display:flex;align-items:center;justify-content:center;}
@@ -38,7 +39,6 @@ st.markdown(
 BASE_DIR = Path(__file__).parent
 PLACES = get_places()
 BANNER_PATH = BASE_DIR / "assets" / "banniere_permanence_aroeven.png"
-FRANCE_MAP_PATH = BASE_DIR / "assets" / "carte_france_lieux.png"
 
 
 @st.cache_data
@@ -220,6 +220,7 @@ if "commerce_id" not in st.session_state:
 
 def choisir_lieu(place_id):
     st.session_state.lieu_id = place_id
+    st.session_state.carte_instance = st.session_state.get("carte_instance", 0) + 1
     st.session_state.parcours = None
     st.session_state.situation = None
     st.session_state.cas = None
@@ -276,11 +277,13 @@ with st.expander("📞 Rappel : permanence et astreinte"):
 lieu = next((p for p in PLACES if p['id_lieu'] == st.session_state.lieu_id), None)
 if not lieu:
     st.markdown("### 👋 Où se déroule ton séjour ?")
-    st.write("Repère ton séjour sur la carte, puis sélectionne son nom ci-dessous.")
-    if FRANCE_MAP_PATH.exists():
-        st.image(str(FRANCE_MAP_PATH), use_container_width=True)
-    st.caption("Les points sont des repères indicatifs. Sélectionne ton lieu avec les boutons ci-dessous.")
-    # Numéros identiques entre la carte et les boutons de sélection.
+    st.write("**Clique directement sur un repère vert** pour choisir ton lieu de séjour. Tu peux zoomer et déplacer la carte.")
+    clicked_place = afficher_carte_interactive(PLACES, key=f"france-interactive-{st.session_state.get('carte_instance',0)}")
+    if clicked_place:
+        choisir_lieu(clicked_place)
+        st.rerun()
+    st.markdown("#### Ou sélectionne ton lieu ci-dessous")
+    st.caption("Les boutons restent disponibles pour une navigation facile sur téléphone.")
     ordre_carte = ["sejour-05", "sejour-03", "sejour-02", "sejour-01", "sejour-04", "sejour-06"]
     lieux_affiches = sorted(PLACES, key=lambda p: ordre_carte.index(p["id_lieu"]) if p["id_lieu"] in ordre_carte else len(ordre_carte))
     for pos in range(0,len(lieux_affiches),2):
