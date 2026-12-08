@@ -38,6 +38,7 @@ st.markdown(
 BASE_DIR = Path(__file__).parent
 PLACES = get_places()
 BANNER_PATH = BASE_DIR / "assets" / "banniere_permanence_aroeven.png"
+FRANCE_MAP_PATH = BASE_DIR / "assets" / "carte_france_lieux.png"
 
 
 @st.cache_data
@@ -275,12 +276,19 @@ with st.expander("📞 Rappel : permanence et astreinte"):
 lieu = next((p for p in PLACES if p['id_lieu'] == st.session_state.lieu_id), None)
 if not lieu:
     st.markdown("### 👋 Où se déroule ton séjour ?")
-    st.write("Choisis ton lieu de séjour pour retrouver les ressources locales et les procédures Aroéven.")
-    for pos in range(0,len(PLACES),2):
+    st.write("Repère ton séjour sur la carte, puis sélectionne son nom ci-dessous.")
+    if FRANCE_MAP_PATH.exists():
+        st.image(str(FRANCE_MAP_PATH), use_container_width=True)
+    st.caption("Les points sont des repères indicatifs. Sélectionne ton lieu avec les boutons ci-dessous.")
+    # Numéros identiques entre la carte et les boutons de sélection.
+    ordre_carte = ["sejour-05", "sejour-03", "sejour-02", "sejour-01", "sejour-04", "sejour-06"]
+    lieux_affiches = sorted(PLACES, key=lambda p: ordre_carte.index(p["id_lieu"]) if p["id_lieu"] in ordre_carte else len(ordre_carte))
+    for pos in range(0,len(lieux_affiches),2):
         cols=st.columns(2)
-        for col, p in zip(cols,PLACES[pos:pos+2]):
+        for decalage, (col, p) in enumerate(zip(cols,lieux_affiches[pos:pos+2])):
             with col:
-                st.button("📍 " + p['nom_lieu'],key='lieu-'+p['id_lieu'],on_click=choisir_lieu,
+                numero = pos + decalage + 1
+                st.button(f"{numero}. 📍 {p['nom_lieu']}",key='lieu-'+p['id_lieu'],on_click=choisir_lieu,
                           args=(p['id_lieu'],),use_container_width=True)
 else:
     top1,top2=st.columns([3,1])
